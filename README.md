@@ -1,4 +1,4 @@
-# RNA-seq Analysis: From Raw FASTQ Reads to Gene Counts
+# RNA-seq Data_Processing_Analysis: From Raw FASTQ Reads to Gene Counts
 
 ## Project Overview
 
