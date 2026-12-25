@@ -1,59 +1,51 @@
-# RNA-seq Data_Processing_Analysis: From Raw FASTQ Reads to Gene Counts
+# IL-6 RNA-seq: raw reads to gene counts
 
-## Project Overview
+Processing one public RNA-seq sample from FASTQ files to a gene count table.
 
-This project demonstrates a practical single-sample RNA-seq data-processing workflow, starting with paired-end raw sequencing reads and ending with a gene-level count table.
-
-The workflow includes sequencing quality assessment, adapter trimming, genome alignment, BAM processing, and gene-level quantification.
-
-## Dataset
-
-- **GEO accession:** [GSE202045](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE202045)
-- **Sample accession:** SRR19034602
-- **Sample description:** Human primary hepatocytes, IL-6 positive, 6 hours, replicate 3
-- **Sequencing type:** Paired-end RNA-seq
-- **Reference genome:** GRCh37 / hg19
-- **Gene annotation:** GENCODE v12
-
-The paired-end FASTQ files were previously downloaded and copied from an existing local project into this project's data directory.
+**Sample:** SRR19034602 (GEO GSE202045), human primary hepatocytes, IL-6, 6 h,
+replicate 3, paired-end.
 
 ## Workflow
+FastQC → fastp → FastQC → HISAT2 (hg19) → SAMtools → strand test →
+featureCounts (GENCODE v12)
 
-1. **Quality control:** FastQC was used to assess the quality of raw sequencing reads.
-2. **Read trimming:** fastp was used for adapter detection, trimming, and read filtering.
-3. **Post-trimming quality control:** FastQC was run again to assess the processed reads.
-4. **Genome alignment:** HISAT2 was used to align trimmed reads against the hg19 reference genome.
-5. **BAM processing:** SAMtools was used for sorting, indexing, and alignment statistics.
-6. **Gene quantification:** featureCounts was used to assign paired-end sequencing fragments to annotated genes.
+## Results
+| Item | Value |
+|---|---|
+| Raw read pairs | 12,745,997 |
+| After trimming | 12,458,667 (97.7%) |
+| Overall alignment rate | 97.14% |
+| Pairs counted to genes | 9,943,034 |
+| Genes with reads | 20,203 of 53,934 |
 
-## Key Results
+![15 genes with the most reads](results/top_genes.png)
 
-- Approximately 97.75% of read pairs were retained after trimming.
-- The overall HISAT2 alignment rate was 97.14%.
-- featureCounts successfully assigned 9,943,034 alignments (68.3%).
-- The resulting count table contained 53,934 annotated genes.
-- 20,203 genes had nonzero assigned counts.
+## Quality notes
+Base quality and adapter checks passed. FastQC flagged base content and
+duplication, which are common in RNA-seq.
 
-## Tools Used
+## Strand setting
+`-s 1` (5,242,560) and `-s 2` (5,235,883) gave almost equal counts, so the
+library is unstranded and `-s 0` was used.
 
-- FastQC
-- fastp
-- HISAT2
-- SAMtools
-- featureCounts
-- Python
+## Files
+| File | Content |
+|---|---|
+| `IL6_FASTQ.ipynb` | full code with outputs |
+| `results/summary.csv` | main numbers |
+| `results/gene_counts.csv` | read pairs per gene |
+| `results/strand_test.csv` | strand test |
+| `results/flagstat.txt`, `hisat2_log.txt` | alignment reports |
 
-## Repository Contents
+## How to run
+Put these in Google Drive, then run the notebook in Google Colab from top to
+bottom:
+- FASTQ files of SRR19034602 (from ENA)
+- HISAT2 hg19 genome index
+- GENCODE release 12 annotation (GTF)
 
-- `RNA_seq_Data_Processing.ipynb` — workflow and analysis notebook.
-- `results/` — gene counts, QC reports, and processing results.
+Tool versions are printed in the last cell.
 
-## Important Limitation
-
-This project processes one biological sample to demonstrate the complete workflow from raw sequencing reads to gene-level counts.
-
-It does not perform differential gene expression analysis. A single sample cannot establish differences between IL-6-positive and IL-6-negative groups.
-
-## Project Outcome
-
-The project demonstrates practical experience with RNA-seq data processing, quality assessment, genome alignment, BAM file handling, and gene-level quantification.
+## Limits
+One sample only, so no conclusion about IL-6 effects. The original study used
+TopHat2 and HTSeq, so their counts will differ.
