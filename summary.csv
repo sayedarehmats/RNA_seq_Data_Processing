@@ -1,0 +1,8 @@
+item,value
+Sample,SRR19034602
+Raw read pairs,"12,745,997"
+After trimming,"12,458,667"
+Overall alignment rate,97.14%
+Library,unstranded (tested)
+Pairs counted to genes,"9,943,034"
+Genes with reads,"20,203"
